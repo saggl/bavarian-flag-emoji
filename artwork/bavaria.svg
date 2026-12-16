@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="960" viewBox="0 0 1440 960" role="img" aria-labelledby="name">
+  <title id="name">Flag of Bavaria — white and blue lozenges</title>
+  <defs>
+    <!-- Basis vectors follow the two families of edges. Opposite cells share a color. -->
+    <pattern id="lozenges" width="2" height="2" patternUnits="userSpaceOnUse"
+             patternTransform="matrix(247.61 254.48 -8.32 -346.68 24.07 169.65)">
+      <path fill="#009fe3" d="M0 0h1v1H0zM1 1h1v1H1z"/>
+    </pattern>
+  </defs>
+  <rect width="1440" height="960" fill="#fff"/>
+  <rect width="1440" height="960" fill="url(#lozenges)"/>
+</svg>

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bavarian flag emoji · Rendering test</title>
+<style>
+  :root { color-scheme: light dark; --ink:#142d44; --paper:#fff; --wash:#f1f6fa; --blue:#006eaa; --line:#b7c9d6 }
+  @media (prefers-color-scheme:dark) {
+    :root { --ink:#f3f8fc; --paper:#101b25; --wash:#1b2b39; --blue:#66ccff; --line:#476079 }
+  }
+  * { box-sizing:border-box }
+  body { margin:clamp(20px,6vw,64px) auto; max-width:790px; padding:0 20px; font:16px/1.5 system-ui,sans-serif; color:var(--ink); background:var(--paper) }
+  h1 { margin:10px 0; font-size:clamp(28px,6vw,44px); line-height:1.12; letter-spacing:-.04em }
+  h2 { font-size:19px; margin:28px 0 10px }
+  p { max-width:66ch; margin:10px 0 18px }
+  section { display:grid; grid-template-columns:repeat(2,1fr); gap:2px; margin:14px 0 }
+  section.controls { grid-template-columns:repeat(4,1fr) }
+  figure { margin:0; text-align:center; background:var(--wash); padding:14px 0 }
+  figcaption { font-size:14px; font-weight:550 }
+  .glyph { font:clamp(64px,12vw,110px)/1.35 "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif; display:grid; place-items:center; min-height:1.35em; user-select:all }
+  .controls .glyph { font-size:clamp(32px,7vw,50px) }
+  small, output { display:block; font-size:14px; color:var(--blue); font-weight:600 }
+  input, button { font:inherit; border:1px solid var(--line); background:var(--paper); color:inherit; border-radius:6px; padding:10px 14px; min-height:46px }
+  button { cursor:pointer; font-weight:600; color:var(--blue) }
+  button:hover { background:var(--wash) }
+  input { width:100%; margin:8px 0 }
+  output,code { overflow-wrap:anywhere }
+  @media(max-width:480px) { section.controls { grid-template-columns:repeat(2,1fr) } }
+</style>
+<main>
+  <small>DE-BY &nbsp; / &nbsp; Unicode rendering test</small>
+  <h1>Bavarian flag emoji</h1>
+  <p>Compare the reference image with the text rendered by your device. A black flag, question mark or empty box indicates a fallback.</p>
+  <section aria-label="Comparison">
+    <figure><div class="glyph"><img src="artwork/bavaria-512.png" style="width:1.15em;height:1.15em" alt="White and blue Bavarian lozenges"></div><figcaption>Reference image</figcaption></figure>
+    <figure><div class="glyph" id="bavaria" aria-label="Bavaria">&#x1F3F4;&#xE0064;&#xE0065;&#xE0062;&#xE0079;&#xE007F;</div><figcaption>Your device</figcaption></figure>
+  </section>
+  <button type="button" id="copy">Copy flag text</button>
+  <output id="message" aria-live="polite"></output>
+  <h2>Control flags</h2>
+  <section class="controls" aria-label="Control flags">
+    <figure><div class="glyph" id="black">&#x1F3F4;</div><figcaption>Black flag</figcaption></figure>
+    <figure><div class="glyph" id="england">&#x1F3F4;&#xE0067;&#xE0062;&#xE0065;&#xE006E;&#xE0067;&#xE007F;</div><figcaption>England</figcaption></figure>
+    <figure><div class="glyph" id="scotland">&#x1F3F4;&#xE0067;&#xE0062;&#xE0073;&#xE0063;&#xE0074;&#xE007F;</div><figcaption>Scotland</figcaption></figure>
+    <figure><div class="glyph" id="wales">&#x1F3F4;&#xE0067;&#xE0062;&#xE0077;&#xE006C;&#xE0073;&#xE007F;</div><figcaption>Wales</figcaption></figure>
+  </section>
+  <h2>Did the text survive?</h2>
+  <label for="received">Send the flag through an app, then paste the received text here.</label>
+  <input id="received" autocomplete="off" spellcheck="false" placeholder="Paste flag text">
+  <output id="result" aria-live="polite"></output>
+  <p>Expected sequence<br><code>U+1F3F4 U+E0064 U+E0065 U+E0062 U+E0079 U+E007F</code></p>
+  <p>All six code points can survive even when a font cannot draw the flag. This page runs locally and sends no data.</p>
+</main>
+<script>
+  const byId = id => document.getElementById(id);
+  const flag = byId('bavaria').textContent;
+  byId('copy').onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(flag);
+      byId('message').textContent = 'Copied all six code points.';
+    } catch {
+      const selection = window.getSelection();
+      selection.selectAllChildren(byId('bavaria'));
+      byId('message').textContent = 'Flag text selected. Use your device’s Copy command.';
+    }
+  };
+  byId('received').oninput = event => {
+    const text = event.target.value;
+    const points = Array.from(text, c => 'U+' + c.codePointAt(0).toString(16).toUpperCase().padStart(4,'0'));
+    byId('result').textContent = !text ? '' : text === flag
+      ? 'Exact match. All six code points survived.'
+      : 'Different text. Received ' + points.join(' ');
+  };
+</script>
+</html>
