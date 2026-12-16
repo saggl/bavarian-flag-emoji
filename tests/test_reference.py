@@ -1,10 +1,11 @@
 """Offline checks for the UTF-8 sample, browser fixtures and artwork."""
 from html.parser import HTMLParser
+from math import floor
 import os
 import unittest
 from xml.etree import ElementTree
 
-from PIL import Image, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
 from render import ROOT, render, same_pixels, samples, subdivision
 
@@ -49,6 +50,48 @@ class ReferenceTests(unittest.TestCase):
         self.assertEqual(root.get("viewBox"), "0 0 1440 960")
         colors = {node.get("fill") for node in root.iter()}
         self.assertTrue({"#fff", "#009fe3"} <= colors)
+
+    def test_lozenge_pattern(self):
+        svg = ElementTree.parse(ROOT / "artwork/bavaria.svg").getroot()
+        pattern = svg.find(".//{*}pattern")
+        self.assertEqual(pattern.find("{*}path").get("d"), "M0 0h1v1H0zM1 1h1v1H1z")
+        transform = pattern.get("patternTransform").removeprefix("matrix(").removesuffix(")")
+        a, b, c, d, tx, ty = map(float, transform.split())
+        det = a * d - b * c
+
+        def cell(x, y):
+            # Invert the SVG pattern transform. A unit cell is one lozenge.
+            u = (d * (x - tx) - c * (y - ty)) / det
+            v = (a * (y - ty) - b * (x - tx)) / det
+            return floor(u), floor(v)
+
+        # The path paints even cells blue. Upper left must be white.
+        self.assertEqual(sum(cell(0, 0)) % 2, 1)
+        cells = {cell(x, y) for x in range(0, 1440, 4) for y in range(0, 960, 4)}
+        self.assertEqual(len(cells), 31)
+        self.assertEqual(sum((u + v) % 2 for u, v in cells), 15)
+
+    def test_waving_flag_pattern(self):
+        for size in (128, 512):
+            with self.subTest(size=size), Image.open(ROOT / f"artwork/bavaria-{size}.png") as image:
+                # The rounded top-left corner is transparent outside the cloth.
+                r, g, b, alpha = image.getpixel((size // 64, size * 3 // 16))
+                self.assertGreater(min(r, g, b, alpha), 175)
+                # Separate touching tips before counting. Tiny edge fragments
+                # may disappear at emoji size, so check the minimum here.
+                count = 0
+                for white in (True, False):
+                    opaque = image.getchannel("A").point(lambda a: 255 if a > 180 else 0)
+                    color = image.getchannel("R").point(
+                        lambda r: 255 if (r > 180 if white else r < 55) else 0)
+                    mask = ImageChops.multiply(opaque, color)
+                    mask = mask.filter(ImageFilter.MinFilter(3 if size == 128 else 5))
+                    while box := mask.getbbox():
+                        left, top, right, _ = box
+                        start = next(x for x in range(left, right) if mask.getpixel((x, top)))
+                        ImageDraw.floodfill(mask, (start, top), 0)
+                        count += 1
+                self.assertGreaterEqual(count, 21)
 
     def test_png_exports(self):
         for size in (128, 512):

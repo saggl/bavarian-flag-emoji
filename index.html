@@ -19,6 +19,8 @@
   figcaption { font-size:14px; font-weight:550 }
   .glyph { font:clamp(64px,12vw,110px)/1.35 "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif; display:grid; place-items:center; min-height:1.35em; user-select:all }
   .controls .glyph { font-size:clamp(32px,7vw,50px) }
+  a { color:var(--blue) }
+  footer { margin-top:32px; padding-top:14px; border-top:1px solid var(--line); font-size:14px }
   small, output { display:block; font-size:14px; color:var(--blue); font-weight:600 }
   input, button { font:inherit; border:1px solid var(--line); background:var(--paper); color:inherit; border-radius:6px; padding:10px 14px; min-height:46px }
   button { cursor:pointer; font-weight:600; color:var(--blue) }
@@ -49,7 +51,12 @@
   <input id="received" autocomplete="off" spellcheck="false" placeholder="Paste flag text">
   <output id="result" aria-live="polite"></output>
   <p>Expected sequence<br><code>U+1F3F4 U+E0064 U+E0065 U+E0062 U+E0079 U+E007F</code></p>
-  <p>All six code points can survive even when a font cannot draw the flag. This page runs locally and sends no data.</p>
+  <p>All six code points can survive even when a font cannot draw the flag. Your pasted text stays in this browser.</p>
+  <footer>
+    <a href="https://github.com/saggl/bavarian-flag-emoji">GitHub</a> ·
+    <a href="https://github.com/saggl/bavarian-flag-emoji/blob/main/LICENSE">MIT License</a> ·
+    <a href="https://www.stmi.bayern.de/staat-und-verfassung/staatssymbole/#:~:text=Die%20bayerischen%20Staatsflaggen">Official flag guidance</a>
+  </footer>
 </main>
 <script>
   const byId = id => document.getElementById(id);

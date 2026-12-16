@@ -10,7 +10,7 @@ check what happens between sending a message and displaying it.
 
 ## Try it
 
-1. Download the repository and open [index.html](index.html) locally in a browser. Keep the artwork folder beside it.
+1. [Open the rendering test](https://saggl.github.io/bavarian-flag-emoji/) or download the repository and open [index.html](index.html) offline.
 2. Compare **Your device** with the image. Check whether England, Scotland and Wales render correctly.
 3. Choose **Copy flag text**, send it through a messaging app, then copy the received message back into the test page.
 
@@ -47,15 +47,23 @@ general interchange (RGI). Bavaria has no RGI designation.
 | <img src="artwork/bavaria.svg" width="144" alt="Flat lozenge flag"> | <img src="artwork/bavaria-512.png" width="116" alt="Waving lozenge flag"> |
 | [SVG](artwork/bavaria.svg) | [128 px PNG](artwork/bavaria-128.png) · [512 px PNG](artwork/bavaria-512.png) |
 
-Bavaria has two equally official state flags. We chose the **Rautenflagge**
-for its distinctive white and blue lozenges. The design includes at least
-21 lozenges counting partial ones, a white upper-left corner and no coat of
-arms. The [Bavarian Ministry of the Interior](https://www.stmi.bayern.de/staat-und-verfassung/staatssymbole/)
-describes both designs and provides a [reference drawing](https://www.stmi.bayern.de/media/01_staat_und_verfassung/Wappen_und_Symbole/oea_staatsflagge-rautenflagge_pdf.pdf).
+Bavaria has two equally official state flags. We chose the **Rautenflagge**.
+[Section 1 of the Bavarian flag regulation](https://www.gesetze-bayern.de/Content/Document/BayVwAoFlag-1)
+sets the minimum at 21 lozenges, including those cut by the edges. The
+[Ministry of the Interior](https://www.stmi.bayern.de/staat-und-verfassung/staatssymbole/)
+explains that heraldic right is the viewer’s left and publishes a
+[reference drawing](https://www.stmi.bayern.de/media/01_staat_und_verfassung/Wappen_und_Symbole/oea_staatsflagge-rautenflagge_pdf.pdf).
 
-The SVG uses white and `#009FE3` as a screen palette. The transparent PNGs add
-a wave and shading. These are independent illustrations. The sequence identifies
-Bavaria, so a renderer may also choose the white-over-blue striped flag.
+| Feature | Our artwork |
+| --- | --- |
+| White and blue lozenges | 31 including partial ones, 15 white and 16 blue |
+| Upper left as viewed | Partial white lozenge |
+| State coat of arms | Absent from both official flag designs and our illustrations |
+
+The 3∶2 canvas and screen colors `#FFFFFF` and `#009FE3` are our design choices.
+Section 1 specifies neither a fixed aspect ratio nor a numerical shade of blue.
+The transparent PNGs add a wave and shading. The sequence identifies Bavaria,
+so a renderer may also choose the white-over-blue striped flag.
 
 ## Reproduce the tests
 
@@ -91,6 +99,17 @@ known, and what you saw for Bavaria and the four controls. Include the
 round-trip result if you tested messaging. Crop screenshots to the flags and
 remove personal messages. A correct rendering in one app establishes support
 only for the configuration tested.
+
+## Publishing
+
+GitHub Pages serves the root of `gh-pages`. After testing a release on `main`,
+fast-forward `gh-pages` to the same commit with `git push origin main:gh-pages`.
+The site has no build step.
+
+## License
+
+The [MIT License](LICENSE) covers this project’s code, documentation and original
+artwork. External references retain their own terms.
 
 This is an independent project. It has no affiliation with the Bavarian
 government or the Unicode Consortium.
