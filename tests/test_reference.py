@@ -40,6 +40,7 @@ class ReferenceTests(unittest.TestCase):
     def test_browser_matches_font_samples(self):
         page = Glyphs()
         page.feed((ROOT / "index.html").read_text(encoding="utf-8"))
+        self.assertEqual(page.values.pop("custom"), page.values["bavaria"])
         self.assertEqual(page.values, {
             name.split()[0].lower(): value for name, value in samples().items()
         })

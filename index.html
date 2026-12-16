@@ -2,65 +2,121 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bavarian flag emoji · Rendering test</title>
+<title>Bavarian flag emoji · Font comparison</title>
+<meta name="description" content="Compare Bavaria’s Unicode flag sequence in your system font and a downloadable color emoji font. Test copying all six code points.">
+<link rel="icon" href="artwork/bavaria.svg">
+<link rel="preload" href="fonts/BavarianFlagEmoji.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-  :root { color-scheme: light dark; --ink:#142d44; --paper:#fff; --wash:#f1f6fa; --blue:#006eaa; --line:#b7c9d6 }
+  @font-face {
+    font-family: "Bavarian Flag Emoji";
+    src: url("fonts/BavarianFlagEmoji.woff2") format("woff2");
+    font-display: swap;
+  }
+  :root { color-scheme:light dark; --ink:#142632; --muted:#516572; --paper:#fff; --wash:#f3f6f8; --blue:#006ca6; --line:#d6e0e6 }
   @media (prefers-color-scheme:dark) {
-    :root { --ink:#f3f8fc; --paper:#101b25; --wash:#1b2b39; --blue:#66ccff; --line:#476079 }
+    :root { --ink:#eef5f9; --muted:#afc2cd; --paper:#101920; --wash:#1b2933; --blue:#67cbff; --line:#354855 }
   }
   * { box-sizing:border-box }
-  body { margin:clamp(20px,6vw,64px) auto; max-width:790px; padding:0 20px; font:16px/1.5 system-ui,sans-serif; color:var(--ink); background:var(--paper) }
-  h1 { margin:10px 0; font-size:clamp(28px,6vw,44px); line-height:1.12; letter-spacing:-.04em }
-  h2 { font-size:19px; margin:28px 0 10px }
-  p { max-width:66ch; margin:10px 0 18px }
-  section { display:grid; grid-template-columns:repeat(2,1fr); gap:2px; margin:14px 0 }
-  section.controls { grid-template-columns:repeat(4,1fr) }
-  figure { margin:0; text-align:center; background:var(--wash); padding:14px 0 }
-  figcaption { font-size:14px; font-weight:550 }
-  .glyph { font:clamp(64px,12vw,110px)/1.35 "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif; display:grid; place-items:center; min-height:1.35em; user-select:all }
-  .controls .glyph { font-size:clamp(32px,7vw,50px) }
-  a { color:var(--blue) }
-  footer { margin-top:32px; padding-top:14px; border-top:1px solid var(--line); font-size:14px }
-  small, output { display:block; font-size:14px; color:var(--blue); font-weight:600 }
-  input, button { font:inherit; border:1px solid var(--line); background:var(--paper); color:inherit; border-radius:6px; padding:10px 14px; min-height:46px }
-  button { cursor:pointer; font-weight:600; color:var(--blue) }
-  button:hover { background:var(--wash) }
-  input { width:100%; margin:8px 0 }
-  output,code { overflow-wrap:anywhere }
-  @media(max-width:480px) { section.controls { grid-template-columns:repeat(2,1fr) } }
+  body { margin:0 auto; max-width:860px; padding:0 clamp(18px,4vw,36px); font:16px/1.5 system-ui,sans-serif; color:var(--ink); background:var(--paper) }
+  header, footer, nav, .actions, .downloads { display:flex; align-items:center; flex-wrap:wrap; gap:14px }
+  header, footer { font-size:14px; justify-content:space-between; padding:20px 0 }
+  header { border-bottom:1px solid var(--line) }
+  header span { display:flex; gap:12px; align-items:center; font-weight:650 }
+  header img { outline:1px solid var(--line) }
+  footer { margin:30px 0 12px; border-top:1px solid var(--line) }
+  h1 { margin:clamp(26px,5vw,46px) 0 12px; font-size:clamp(30px,6.6vw,52px); line-height:1.07; letter-spacing:-.05em }
+  h2 { font-size:19px; margin:0 0 8px; letter-spacing:-.02em }
+  p { color:var(--muted); margin:0 0 16px; max-width:65ch }
+  a { color:var(--blue); text-underline-offset:3px; font-weight:550 }
+  .comparison { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:2px; margin:26px 0 14px; border-radius:12px; overflow:hidden }
+  figure { margin:0; text-align:center }
+  .comparison figure { background:var(--wash); padding:22px 4px 18px }
+  figcaption { font-size:14px; font-weight:600 }
+  .glyph { font:clamp(76px,18vw,132px)/1.35 "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif; display:grid; place-items:center; min-height:1.35em; user-select:all; letter-spacing:normal }
+  #custom { font-family:"Bavarian Flag Emoji",sans-serif; font-feature-settings:"rlig" 1 }
+  .actions { justify-content:space-between }
+  .downloads { font-size:14px; gap:12px }
+  input, button { font:inherit; border:1px solid var(--line); background:var(--paper); color:inherit; border-radius:7px; padding:10px 15px; min-height:46px }
+  button { cursor:pointer; font-weight:650; color:white; background:#006da8; border-color:transparent }
+  button:hover { background:#005789 }
+  input { width:100%; margin-top:12px }
+  output { display:block; font-size:14px; color:var(--blue); font-weight:600; overflow-wrap:anywhere }
+  output:not(:empty) { margin-top:10px }
+  .details { border-top:1px solid var(--line); margin-top:28px; padding-top:24px; display:grid; grid-template-columns:1fr 1fr; gap:32px; font-size:15px; color:var(--muted) }
+  .details h2 { color:var(--ink) }
+  .controls { display:grid; grid-template-columns:repeat(4,1fr); gap:4px }
+  .controls .glyph { font-size:clamp(29px,7vw,42px) }
+  .controls figcaption { font-size:13px; font-weight:500 }
+  .sequence { margin-top:24px; font-size:14px; color:var(--muted) }
+  code { display:block; margin-top:6px; color:var(--ink); line-height:1.8 }
+  @media(max-width:680px) {
+    .details { grid-template-columns:1fr; gap:22px }
+    .comparison { margin-top:20px }
+    .comparison figure { padding:14px 0 }
+    .downloads { gap:10px }
+    .controls figcaption { font-size:12px }
+  }
 </style>
+<header>
+  <span><img src="artwork/bavaria.svg" width="36" height="24" alt=""> DE-BY</span>
+  <a href="https://github.com/saggl/bavarian-flag-emoji">GitHub ↗</a>
+</header>
 <main>
-  <small>DE-BY &nbsp; / &nbsp; Unicode rendering test</small>
   <h1>Bavarian flag emoji</h1>
-  <p>Compare the reference image with the text rendered by your device. A black flag, question mark or empty box indicates a fallback.</p>
-  <section aria-label="Comparison">
-    <figure><div class="glyph"><img src="artwork/bavaria-512.png" style="width:1.15em;height:1.15em" alt="White and blue Bavarian lozenges"></div><figcaption>Reference image</figcaption></figure>
-    <figure><div class="glyph" id="bavaria" aria-label="Bavaria">&#x1F3F4;&#xE0064;&#xE0065;&#xE0062;&#xE0079;&#xE007F;</div><figcaption>Your device</figcaption></figure>
+  <p>Both sides contain the same six Unicode code points. The left uses your device’s emoji font. The right uses our downloadable font.</p>
+  <section class="comparison" aria-label="Same text in two fonts">
+    <figure><div class="glyph" id="bavaria" aria-label="Bavaria in your device font">&#x1F3F4;&#xE0064;&#xE0065;&#xE0062;&#xE0079;&#xE007F;</div><figcaption>Your device</figcaption></figure>
+    <figure><div class="glyph" id="custom" aria-label="Bavaria in the web font">&#x1F3F4;&#xE0064;&#xE0065;&#xE0062;&#xE0079;&#xE007F;</div><figcaption>Web font</figcaption></figure>
   </section>
-  <button type="button" id="copy">Copy flag text</button>
+  <output id="fontError" aria-live="polite"></output>
+  <div class="actions">
+    <button type="button" id="copy">Copy flag text</button>
+    <nav class="downloads" aria-label="Download fonts">
+      <a download href="fonts/BavarianFlagEmoji.ttf">TTF ↓</a>
+      <a download href="fonts/BavarianFlagEmoji.woff2">WOFF2 ↓</a>
+    </nav>
+  </div>
   <output id="message" aria-live="polite"></output>
-  <h2>Control flags</h2>
-  <section class="controls" aria-label="Control flags">
-    <figure><div class="glyph" id="black">&#x1F3F4;</div><figcaption>Black flag</figcaption></figure>
-    <figure><div class="glyph" id="england">&#x1F3F4;&#xE0067;&#xE0062;&#xE0065;&#xE006E;&#xE0067;&#xE007F;</div><figcaption>England</figcaption></figure>
-    <figure><div class="glyph" id="scotland">&#x1F3F4;&#xE0067;&#xE0062;&#xE0073;&#xE0063;&#xE0074;&#xE007F;</div><figcaption>Scotland</figcaption></figure>
-    <figure><div class="glyph" id="wales">&#x1F3F4;&#xE0067;&#xE0062;&#xE0077;&#xE006C;&#xE0073;&#xE007F;</div><figcaption>Wales</figcaption></figure>
-  </section>
-  <h2>Did the text survive?</h2>
-  <label for="received">Send the flag through an app, then paste the received text here.</label>
-  <input id="received" autocomplete="off" spellcheck="false" placeholder="Paste flag text">
-  <output id="result" aria-live="polite"></output>
-  <p>Expected sequence<br><code>U+1F3F4 U+E0064 U+E0065 U+E0062 U+E0079 U+E007F</code></p>
-  <p>All six code points can survive even when a font cannot draw the flag. Your pasted text stays in this browser.</p>
+  <div class="details">
+    <section>
+      <h2>Did the text survive?</h2>
+      <label for="received">Send the flag through an app, then paste the received text here. Your text stays in this browser.</label>
+      <input id="received" autocomplete="off" spellcheck="false" placeholder="Paste flag text">
+      <output id="result" aria-live="polite"></output>
+    </section>
+    <section>
+      <h2>Control flags</h2>
+      <p>These use your device’s emoji font. A black flag, question mark or box in place of a regional flag indicates a fallback.</p>
+      <div class="controls">
+        <figure><div class="glyph" id="black">&#x1F3F4;</div><figcaption>Black flag</figcaption></figure>
+        <figure><div class="glyph" id="england">&#x1F3F4;&#xE0067;&#xE0062;&#xE0065;&#xE006E;&#xE0067;&#xE007F;</div><figcaption>England</figcaption></figure>
+        <figure><div class="glyph" id="scotland">&#x1F3F4;&#xE0067;&#xE0062;&#xE0073;&#xE0063;&#xE0074;&#xE007F;</div><figcaption>Scotland</figcaption></figure>
+        <figure><div class="glyph" id="wales">&#x1F3F4;&#xE0067;&#xE0062;&#xE0077;&#xE006C;&#xE0073;&#xE007F;</div><figcaption>Wales</figcaption></figure>
+      </div>
+    </section>
+  </div>
+  <div class="sequence">Copying sends only the text. The receiving app chooses how to draw it.
+    <code>U+1F3F4 U+E0064 U+E0065 U+E0062 U+E0079 U+E007F</code>
+  </div>
   <footer>
-    <a href="https://github.com/saggl/bavarian-flag-emoji">GitHub</a> ·
-    <a href="https://github.com/saggl/bavarian-flag-emoji/blob/main/LICENSE">MIT License</a> ·
-    <a href="https://www.stmi.bayern.de/staat-und-verfassung/staatssymbole/#:~:text=Die%20bayerischen%20Staatsflaggen">Official flag guidance</a>
+    <a href="https://github.com/saggl/bavarian-flag-emoji/issues/new">Report a result</a>
+    <nav aria-label="Project information">
+      <a href="artwork/bavaria.svg">Reference SVG</a>
+      <a href="https://www.stmi.bayern.de/staat-und-verfassung/staatssymbole/#:~:text=Die%20bayerischen%20Staatsflaggen">Flag guidance</a>
+      <a href="https://github.com/saggl/bavarian-flag-emoji/blob/main/LICENSE">MIT License</a>
+    </nav>
   </footer>
 </main>
 <script>
   const byId = id => document.getElementById(id);
   const flag = byId('bavaria').textContent;
+  if (document.fonts) {
+    document.fonts.load('96px "Bavarian Flag Emoji"', flag).then(faces => {
+      if (!faces.length) throw new Error('No matching web font');
+    }).catch(() => {
+      byId('fontError').textContent = 'The web font could not load. The right side may show a fallback.';
+    });
+  }
   byId('copy').onclick = async () => {
     try {
       await navigator.clipboard.writeText(flag);
