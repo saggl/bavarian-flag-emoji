@@ -109,6 +109,9 @@ Northern Ireland, California, Quebec and Jalisco rendered only in the Debian
 build. All three showed a question-mark flag for Bavaria. A difference from
 the plain black flag alone can give a false positive.
 
+[Reproduce the Debian experiment](experiments/noto/README.md) to build a full
+emoji font with Bavaria as its 101st subdivision flag and compare the results.
+
 ## Build and test
 
 Use Python 3.10+, Pillow with libraqm and Node.js 20+ from the repository
