@@ -39,7 +39,7 @@ are needed.
    build sets `BYPASS_SEQUENCE_CHECK=true`. The pilot uses CBDT/CBLC at
    109 ppem. The [standalone font](../../README.md) uses COLR/CPAL.
 
-## Build
+## Build the Debian 13 pilot
 
 Run from the repository root in Bash using Debian 13’s system Python.
 The script downloads about 160 MB, verifies SHA-256 hashes and works in
@@ -51,6 +51,7 @@ sudo apt install build-essential pkg-config libcairo2-dev libpng-dev imagemagick
   librsvg2-bin pngquant zopfli fonttools python3-nototools python3-venv curl xz-utils
 work=$(mktemp -d)
 bash experiments/noto/build.sh "$work/build"
+pilot="$work/build/BavariaEmojiPilot.ttf"
 ```
 
 The output is `$work/build/BavariaEmojiPilot.ttf`. Two independent builds
@@ -60,20 +61,60 @@ The modified font is subject to the SIL Open Font License 1.1. The build
 copies its license, Debian’s copyright notice and the project’s MIT license
 beside the output.
 
-## Verify
+## Check a Debian unstable patch instead
 
-Keep the same shell and working directory. Use Python 3.13 for the checks.
+For `fonts-noto-color-emoji` **2.051-1**, use the matching Debian source,
+binary and packaging patch. The package keeps the Noto family name. Run
+from the repository root in an unstable build environment with source
+repositories enabled, the package build dependencies, Git, curl and
+`librsvg2-bin`. Save the proposed patch outside the source tree and set
+`patch_file` to its absolute path.
+
+```sh
+repo=$PWD
+work=$(mktemp -d)
+(
+  set -e
+  cd "$work"
+  apt-get source fonts-noto-color-emoji=2.051-1
+  apt-get download fonts-noto-color-emoji=2.051-1
+  echo 'fd24bbdf01db0e146682eea6d9f10448260fa77da579a6cc0aa336912f143638  fonts-noto-color-emoji_2.051-1_all.deb' | sha256sum --check
+  dpkg-deb -x fonts-noto-color-emoji_2.051-1_all.deb base
+  mkdir build
+  cp base/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf build/Debian.ttf
+  cd fonts-noto-color-emoji-2.051
+  git apply "${patch_file:?Set patch_file to the absolute path of the patch}"
+  SOURCE_DATE_EPOCH=$(dpkg-parsechangelog -STimestamp)
+  export SOURCE_DATE_EPOCH
+  python3 "$repo/experiments/noto/reuse.py" "$work/build/Debian.ttf"
+  debian/rules override_dh_auto_build
+  debian/rules override_dh_install
+  cmp NotoColorEmoji.ttf debian/fonts-noto-color-emoji/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf
+  cp NotoColorEmoji.ttf "$work/build/patched.ttf"
+  debian/rules clean
+  test ! -e build/flag-inputs
+  test ! -e third_party/region-flags/png/DE-BY.png
+)
+pilot="$work/build/patched.ttf"
+```
+
+This focused check reuses the 4,082 packaged bitmaps. Regenerating them
+with different graphics tools can change pixels even in an unmodified
+build. For a full rebuild, compare two clean trees with identical tools.
+
+## Verify either build
+
+Keep the same shell and working directory. Use Python 3.13 with `venv`.
 Installing uharfbuzz in the standalone font’s build environment can change
 how FontTools serializes GSUB and break the byte comparison there.
 
 ```sh
-python3 -m venv "$work/check"
+python3.13 -m venv "$work/check"
 py="$work/check/bin/python"
 "$py" -m pip install fonttools==4.57.0 Pillow==13.0.0 uharfbuzz==0.57.0
 curl -fsSLo "$work/emoji-test.txt" https://www.unicode.org/Public/17.0.0/emoji/emoji-test.txt
 curl -fsSLo "$work/emoji-sequences.txt" https://www.unicode.org/Public/18.0.0/emoji/emoji-sequences.txt
 original="$work/build/Debian.ttf"
-pilot="$work/build/BavariaEmojiPilot.ttf"
 PYTHONPATH=tests "$py" experiments/noto/verify.py "$original" "$pilot" "$work/emoji-test.txt"
 "$py" experiments/noto/noto_coverage.py "$work/emoji-sequences.txt" "$original" "$pilot"
 "$py" tests/render.py "$pilot" --output "$work/rendered"
@@ -83,7 +124,8 @@ PYTHONPATH=tests "$py" experiments/noto/verify.py "$original" "$pilot" "$work/em
 Bavaria shapes to the one new bitmap and that no code points are added.
 At 109 px with Pillow 13.0.0 and libraqm 0.11.0, all 100 previous subdivision
 flags and all 5,225 entries in the Emoji 17.0 test file retained identical
-pixels and advances. The rendering corpus matches the font’s Emoji version.
+bounding boxes, uncropped pixels and advances. The rendering corpus matches
+the font’s Emoji version.
 The [coverage script](noto_coverage.py) uses Emoji 18.0 for the RGI list.
 It counts direct GSUB ligatures and cannot predict platform support.
 

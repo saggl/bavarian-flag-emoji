@@ -22,15 +22,14 @@ def samples():
     }
 
 
-def render(text, font):
-    # Preserve the full advance, including multi-glyph fallbacks.
+def render(text, font, *, crop=True):
     x0, y0, x1, y1 = font.getbbox(text)
     canvas = Image.new("RGBA", (max(1, x1 - x0), max(1, y1 - y0)))
     ImageDraw.Draw(canvas).text((-x0, -y0), text, font=font, embedded_color=True, fill="black")
     box = canvas.getbbox()
     if box is None:
         raise ValueError("No visible pixels. Check the font and its supported sizes.")
-    return canvas.crop(box)
+    return canvas.crop(box) if crop else canvas
 
 
 def same_pixels(left, right):
