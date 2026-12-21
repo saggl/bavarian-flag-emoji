@@ -1,4 +1,4 @@
-"""Build the color emoji fonts from the flat SVG and UTF-8 sample."""
+"""Build the color emoji fonts and render their PNG previews."""
 from math import ceil, sin, tau
 from pathlib import Path
 from xml.etree import ElementTree
@@ -6,10 +6,12 @@ from xml.etree import ElementTree
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
 from fontTools.fontBuilder import FontBuilder
 from fontTools.pens.ttGlyphPen import TTGlyphPen
+from PIL import Image, ImageDraw, ImageFont, features
 
 ROOT = Path(__file__).resolve().parent
 NAME = "Bavarian Flag Emoji"
 STEM = NAME.replace(" ", "")
+VERSION = "1.001"
 EM = 2048
 # OpenType timestamps use the 1904 epoch. Freeze both for repeatable builds.
 EPOCH = 3880224000
@@ -37,8 +39,9 @@ def artwork():
     a, b, c, d, tx, ty = map(float, matrix.split())
     color = bytes.fromhex(pattern.find("{*}path").get("fill").lstrip("#"))
     cells = []
-    for i in range(-1, 6):
-        for j in range(-3, 5):
+    # Cell bounds of the four flag corners in pattern coordinates.
+    for i in range(-2, 6):
+        for j in range(-4, 3):
             if (i + j) % 2:
                 continue
             points = [((a*u + c*v + tx)/width, (b*u + d*v + ty)/height)
@@ -102,6 +105,7 @@ def build(destination):
 
     fb = FontBuilder(EM, isTTF=True)
     fb.font.recalcTimestamp = False
+    fb.font["head"].fontRevision = float(VERSION)
     fb.font["head"].created = fb.font["head"].modified = EPOCH
     fb.setupGlyphOrder(list(glyphs))
     fb.setupCharacterMap(mapping)
@@ -113,8 +117,8 @@ def build(destination):
     fb.setupHorizontalHeader(ascent=1638, descent=-410)
     fb.setupNameTable({
         "familyName": NAME, "styleName": "Regular", "fullName": NAME,
-        "uniqueFontIdentifier": "1.000;" + STEM, "psName": STEM,
-        "version": "Version 1.000", "copyright": "Copyright (c) 2026 Christian Sagstetter",
+        "uniqueFontIdentifier": f"{VERSION};{STEM}", "psName": STEM,
+        "version": f"Version {VERSION}", "copyright": "Copyright (c) 2026 Christian Sagstetter",
         "licenseDescription": (ROOT / "LICENSE").read_text(encoding="utf-8"),
         "licenseInfoURL": "https://github.com/saggl/bavarian-flag-emoji/blob/main/LICENSE",
     })
@@ -136,5 +140,20 @@ def build(destination):
         fb.save(destination / f"{STEM}.{ext}")
 
 
+def build_previews():
+    """Render the same ligature as the demo, with antialiasing at both sizes."""
+    font = ImageFont.truetype(ROOT / "fonts" / f"{STEM}.ttf", 1024,
+                              layout_engine=ImageFont.Layout.RAQM)
+    flag = (ROOT / "bavaria.txt").read_text(encoding="utf-8")
+    image = Image.new("RGBA", (1024, 1024))
+    ImageDraw.Draw(image).text((512, 512), flag, font=font, anchor="mm", embedded_color=True)
+    for size in (128, 512):
+        preview = image.resize((size, size), Image.Resampling.LANCZOS)
+        preview.save(ROOT / "artwork" / f"bavaria-{size}.png")
+
+
 if __name__ == "__main__":
+    if not features.check("raqm"):
+        raise SystemExit("Install Pillow with libraqm to render the previews.")
     build(ROOT / "fonts")
+    build_previews()

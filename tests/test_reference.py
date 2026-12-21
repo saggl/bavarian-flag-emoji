@@ -58,6 +58,9 @@ class ReferenceTests(unittest.TestCase):
         self.assertEqual(pattern.find("{*}path").get("d"), "M0 0h1v1H0zM1 1h1v1H1z")
         transform = pattern.get("patternTransform").removeprefix("matrix(").removesuffix(")")
         a, b, c, d, tx, ty = map(float, transform.split())
+        # Both sets of edges slope down to the right in the ministry's PDF.
+        self.assertAlmostEqual(b / a, 0.295, delta=0.01)
+        self.assertAlmostEqual(c / d, 0.428, delta=0.01)
         det = a * d - b * c
 
         def cell(x, y):
@@ -75,8 +78,8 @@ class ReferenceTests(unittest.TestCase):
     def test_waving_flag_pattern(self):
         for size in (128, 512):
             with self.subTest(size=size), Image.open(ROOT / f"artwork/bavaria-{size}.png") as image:
-                # The rounded top-left corner is transparent outside the cloth.
-                r, g, b, alpha = image.getpixel((size // 64, size * 3 // 16))
+                # Sample the white corner just inside the outline.
+                r, g, b, alpha = image.getpixel((size // 32, size * 3 // 16))
                 self.assertGreater(min(r, g, b, alpha), 175)
                 # Separate touching tips before counting. Tiny edge fragments
                 # may disappear at emoji size, so check the minimum here.

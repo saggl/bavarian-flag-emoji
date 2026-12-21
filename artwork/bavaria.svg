@@ -3,7 +3,7 @@
   <defs>
     <!-- Basis vectors follow the two families of edges. Opposite cells share a color. -->
     <pattern id="lozenges" width="2" height="2" patternUnits="userSpaceOnUse"
-             patternTransform="matrix(247.61 254.48 -8.32 -346.68 24.07 169.65)">
+             patternTransform="matrix(290 86 -125 -290 165 180)">
       <path fill="#009fe3" d="M0 0h1v1H0zM1 1h1v1H1z"/>
     </pattern>
   </defs>

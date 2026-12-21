@@ -4,15 +4,14 @@
 
 [Compare the fonts live](https://saggl.github.io/bavarian-flag-emoji/) · [Download TTF](https://saggl.github.io/bavarian-flag-emoji/fonts/BavarianFlagEmoji.ttf) · [Download WOFF2](https://saggl.github.io/bavarian-flag-emoji/fonts/BavarianFlagEmoji.woff2)
 
-**Bavarian Flag Emoji** draws Bavaria’s six-code-point flag sequence as a
-single color glyph. Both samples on the test page are real Unicode text.
-The browser shapes the right sample using the included web font. No image
-replacement or JavaScript substitution is involved.
+**Bavarian Flag Emoji** renders Bavaria’s existing Unicode sequence (`DE-BY`)
+as one color glyph. The demo shows the same text twice so you can compare
+your device’s emoji font with this standalone font.
 
 ## Try it
 
-1. [Open the rendering test](https://saggl.github.io/bavarian-flag-emoji/). Compare your device’s emoji font on the left with Bavarian Flag Emoji on the right.
-2. Check the control flags. They always use your device’s font.
+1. [Open the rendering test](https://saggl.github.io/bavarian-flag-emoji/). Look for the white and blue lozenges on each side.
+2. Check whether your device draws England, Scotland and Wales under **Control flags**.
 3. Choose **Copy flag text**, send it through a messaging app, then copy the received message back into the test page.
 
 The font stays on the page. Recipients see whatever their app and fonts support.
@@ -66,8 +65,8 @@ const bavaria = String.fromCodePoint(0x1F3F4, 0xE0064, 0xE0065, 0xE0062, 0xE0079
 | Subdivision | `U+E0064 U+E0065 U+E0062 U+E0079` | Tag letters d, e, b, y |
 | End | `U+E007F` | Cancel tag |
 
-Unicode lists Bavaria as [`deby` in CLDR](https://www.unicode.org/cldr/charts/46/supplemental/territory_subdivisions.html).
-[Unicode Technical Standard #51, Annex C](https://www.unicode.org/reports/tr51/)
+Unicode lists Bavaria as [`deby` in CLDR](https://www.unicode.org/cldr/charts/49/supplemental/territory_subdivisions.html).
+[Unicode Technical Standard #51, Annex C](https://www.unicode.org/reports/tr51/#valid-emoji-tag-sequences)
 allows this flag tag sequence. Platforms decide which subdivisions to draw.
 The [Emoji 18.0 data](https://www.unicode.org/Public/18.0.0/emoji/emoji-sequences.txt)
 lists England, Scotland and Wales as the only subdivision flags recommended for
@@ -87,22 +86,33 @@ sets the minimum at 21 lozenges, including those cut by the edges. The
 explains that heraldic right is the viewer’s left and publishes a
 [reference drawing](https://www.stmi.bayern.de/media/01_staat_und_verfassung/Wappen_und_Symbole/oea_staatsflagge-rautenflagge_pdf.pdf).
 
-| Feature | Our artwork |
-| --- | --- |
-| White and blue lozenges | 31 including partial ones, 15 white and 16 blue |
-| Upper left as viewed | Partial white lozenge |
-| State coat of arms | Absent from both official flag designs and our illustrations |
+Our SVG follows the drawing’s two diagonal slopes and places a partial white
+lozenge at the upper left. We chose a 3∶2 canvas, 15 white and 16 blue lozenges
+(including partial ones), and the screen colors `#FFFFFF` and `#009FE3`.
+The PNG previews show the waving glyph rendered from the TTF.
 
-The 3∶2 canvas and screen colors `#FFFFFF` and `#009FE3` are our design choices.
-Section 1 specifies neither a fixed aspect ratio nor a numerical shade of blue.
-The transparent PNGs add a wave and shading. The sequence identifies Bavaria,
-so a renderer may also choose the white-over-blue striped flag.
+## Noto Color Emoji coverage
+
+The font version alone cannot tell you which flags will render.
+[Debian’s patch](https://sources.debian.org/src/fonts-noto-color-emoji/2.051-0%2Bdeb13u1/debian/patches/build-all-flags.patch/)
+builds every available flag instead of the [upstream selection](https://github.com/googlefonts/noto-emoji/blob/f3ae03f5e9b3b8516fa151f7168159ca1a3e7515/Makefile#L101-L103).
+
+| Tested binary | Subdivision ligatures in GSUB | Non-RGI |
+| --- | ---: | ---: |
+| [Debian 13, 2.051-0+deb13u1](https://packages.debian.org/trixie/fonts-noto-color-emoji) | 100 (US 51, MX 32, CA 13, GB 4) | 97 |
+| [Upstream 2.051](https://github.com/googlefonts/noto-emoji/tree/f3ae03f5e9b3b8516fa151f7168159ca1a3e7515/fonts) | 3 | 0 |
+| [Upstream 2.057](https://github.com/googlefonts/noto-emoji/tree/3f09871afd5de7289104b2feb6192f5c196af32a/2D/fonts) | 3 | 0 |
+
+On 21 December 2026 we rendered each font separately on Debian 13 with
+Pillow 13.0.0 and libraqm 0.11.0 at 109 px. England rendered in all three.
+Northern Ireland, California, Quebec and Jalisco rendered only in the Debian
+build. All three showed a question-mark flag for Bavaria. A difference from
+the plain black flag alone can give a false positive.
 
 ## Build and test
 
-Use Python 3.10+ and Node.js 20+ from the repository root. The browser test
-above needs neither. For the font test, use a Pillow build with libraqm and a
-local emoji font. The example uses Noto Color Emoji on Debian.
+Use Python 3.10+, Pillow with libraqm and Node.js 20+ from the repository
+root. The example uses Debian’s Noto Color Emoji for comparison.
 
 ```sh
 python3 -m venv .venv
@@ -115,22 +125,14 @@ node --test tests/page.test.mjs
 python3 tests/render.py "$EMOJI_FONT"
 ```
 
-The build writes both files under `fonts/`. The suite rebuilds them in a
-temporary directory, checks the bytes, and tests shaping, color and fallback
-behavior at multiple sizes. Use the pinned FontTools and Brotli versions.
-`EMOJI_FONT` is an optional system font for the four controls. Leave it unset
-if you only want to test the bundled fonts.
+The build writes the TTF and WOFF2 under `fonts/` and both PNG previews under
+`artwork/`. The tests rebuild the fonts and compare their bytes, check the
+lozenge pattern, exercise shaping at multiple sizes and simulate the clipboard.
+To test only the bundled fonts, omit the `export` and `tests/render.py` steps.
 
 Open `rendered/comparison.png` to inspect the glyphs. The script draws from
 the specified font alone. For a different strike size, set `EMOJI_SIZE` for
-the tests and pass the same value to the script with `--size`. Without
-`EMOJI_FONT`, the Python suite skips the font check. The Node tests use a
-simulated clipboard.
-
-**Observed on 16 December 2026** · Debian 13, Noto Color Emoji 2.051,
-Pillow 13.0.0, libraqm 0.11.0, 109 px. Bavaria rendered as a flag with a
-question mark. The three UK flags and the plain black flag were distinct.
-A pixel difference from the black flag alone would have given a false positive.
+the tests and pass the same value to the script with `--size`.
 
 ## Report a result
 
@@ -144,7 +146,7 @@ only for the configuration tested.
 
 GitHub Pages serves the root of `gh-pages`. After testing a release on `main`,
 fast-forward `gh-pages` to the same commit with `git push origin main:gh-pages`.
-Commit the generated fonts with source changes. Pages serves them directly.
+Commit the generated fonts and previews with source changes. Pages serves them directly.
 
 ## License
 
