@@ -1,2 +1,5 @@
 # Keep the 24-byte sample unchanged on every platform.
 bavaria.txt -text
+
+# Keep the UTF-8 test samples identical on all platforms.
+experiments/platforms/evidence/samples.txt -text

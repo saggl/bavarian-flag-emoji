@@ -1,0 +1,13 @@
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+fonts-noto-color-emoji	2.047-0ubuntu0.24.04.1
+93cdc4ee9aa40e2afceecc63da0ca05ec7aab4bec991ece51a6b52389f48a477  /usr/share/fonts/truetype/noto/NotoColorEmoji.ttf
+Pango 1.52.1 Cairo 1.18.0
+0 {'description': 'Noto Color Emoji 60', 'checksum': '93cdc4ee9aa40e2afceecc63da0ca05ec7aab4bec991ece51a6b52389f48a477', 'matrix': [0.7339449541284404, 0, 0, 0.7339449541284404, 0, 0]} 1 glyphs
+1 {'description': 'Noto Color Emoji 60', 'checksum': '93cdc4ee9aa40e2afceecc63da0ca05ec7aab4bec991ece51a6b52389f48a477', 'matrix': [0.7339449541284404, 0, 0, 0.7339449541284404, 0, 0]} 1 glyphs
+2 {'description': 'Noto Color Emoji 60', 'checksum': '93cdc4ee9aa40e2afceecc63da0ca05ec7aab4bec991ece51a6b52389f48a477', 'matrix': [0.7339449541284404, 0, 0, 0.7339449541284404, 0, 0]} 1 glyphs
+3 {'description': 'Noto Color Emoji 60', 'checksum': '93cdc4ee9aa40e2afceecc63da0ca05ec7aab4bec991ece51a6b52389f48a477', 'matrix': [0.7339449541284404, 0, 0, 0.7339449541284404, 0, 0]} 1 glyphs
+4 {'description': 'Noto Color Emoji 60', 'checksum': '93cdc4ee9aa40e2afceecc63da0ca05ec7aab4bec991ece51a6b52389f48a477', 'matrix': [0.7339449541284404, 0, 0, 0.7339449541284404, 0, 0]} 1 glyphs
+5 {'description': 'Noto Color Emoji 60', 'checksum': '93cdc4ee9aa40e2afceecc63da0ca05ec7aab4bec991ece51a6b52389f48a477', 'matrix': [0.7339449541284404, 0, 0, 0.7339449541284404, 0, 0]} 1 glyphs
+6 {'description': 'Noto Color Emoji 60', 'checksum': '93cdc4ee9aa40e2afceecc63da0ca05ec7aab4bec991ece51a6b52389f48a477', 'matrix': [0.7339449541284404, 0, 0, 0.7339449541284404, 0, 0]} 1 glyphs
+7 {'description': 'Noto Color Emoji 60', 'checksum': '93cdc4ee9aa40e2afceecc63da0ca05ec7aab4bec991ece51a6b52389f48a477', 'matrix': [0.7339449541284404, 0, 0, 0.7339449541284404, 0, 0]} 1 glyphs
+Google Chrome 158.0.8127.88

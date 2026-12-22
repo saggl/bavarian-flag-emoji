@@ -1,0 +1,4 @@
+google/sdk_gphone64_x86_64/emu64xa:17/CE2A.260420.051.A3/16571990:userdebug/dev-keys
+17
+37
+469e3b92d63cfc203789f8742f1835b8672c7b5995ab4a832f1699b712a5afcc  /system/fonts/NotoColorEmoji.ttf

@@ -1,0 +1,9 @@
+Version 26.2 (Build 23C54)
+0 .AppleColorEmojiUI 20.4d5e1 6 glyphs
+1 .AppleColorEmojiUI 20.4d5e1 1 glyphs
+2 .AppleColorEmojiUI 20.4d5e1 1 glyphs
+3 .AppleColorEmojiUI 20.4d5e1 1 glyphs
+4 .AppleColorEmojiUI 20.4d5e1 1 glyphs
+5 .AppleColorEmojiUI 20.4d5e1 7 glyphs
+6 .AppleColorEmojiUI 20.4d5e1 1 glyphs
+7 .AppleColorEmojiUI 20.4d5e1 1 glyphs
