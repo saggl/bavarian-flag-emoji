@@ -2,8 +2,6 @@
 import argparse
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont, features
-
 ROOT = Path(__file__).resolve().parents[1]
 BLACK = "\U0001f3f4"
 
@@ -23,6 +21,8 @@ def samples():
 
 
 def render(text, font, *, crop=True):
+    from PIL import Image, ImageDraw
+
     x0, y0, x1, y1 = font.getbbox(text)
     canvas = Image.new("RGBA", (max(1, x1 - x0), max(1, y1 - y0)))
     ImageDraw.Draw(canvas).text((-x0, -y0), text, font=font, embedded_color=True, fill="black")
@@ -37,6 +37,8 @@ def same_pixels(left, right):
 
 
 def main():
+    from PIL import Image, ImageDraw, ImageFont, features
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("font", type=Path)
     parser.add_argument("--size", type=int, default=109, help="Pixel size supported by the font")

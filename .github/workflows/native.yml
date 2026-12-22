@@ -1,0 +1,44 @@
+name: Native flag samples
+
+on:
+  push:
+    branches: [test/native-platforms]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: apple
+            os: macos-26
+          - platform: windows
+            os: windows-11-arm
+          - platform: android
+            os: ubuntu-24.04
+          - platform: linux
+            os: ubuntu-24.04
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 experiments/platforms/prepare.py
+        if: runner.os != 'Windows'
+      - if: runner.os == 'Windows'
+        run: |
+          python experiments/platforms/prepare.py
+          ./experiments/platforms/windows.ps1
+      - if: runner.os != 'Windows'
+        run: bash experiments/platforms/${{ matrix.platform }}.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: ${{ matrix.platform }}
+          if-no-files-found: error
+          path: results/

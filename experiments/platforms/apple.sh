@@ -1,0 +1,25 @@
+#!/bin/bash
+set -euo pipefail
+
+sw_vers
+xcodebuild -version
+swiftc experiments/platforms/apple.swift -o mac-flags
+./mac-flags "$(cat results/samples.txt)" > mac.txt
+sed '$d' mac.txt | tee results/macos.txt
+tail -1 mac.txt | base64 -D > results/macos.png
+
+chrome="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+"$chrome" --version | tee -a results/macos.txt
+"$chrome" --headless --no-first-run --user-data-dir="$RUNNER_TEMP/chrome" \
+    --window-size=1280,400 --force-device-scale-factor=1 --screenshot="$PWD/results/chrome.png" "file://$PWD/flags.html"
+
+phone=$(xcrun simctl create FlagTest com.apple.CoreSimulator.SimDeviceType.iPhone-17 \
+    com.apple.CoreSimulator.SimRuntime.iOS-26-5)
+trap 'xcrun simctl delete "$phone"' EXIT
+xcrun simctl boot "$phone"
+xcrun --sdk iphonesimulator swiftc -target arm64-apple-ios26.0-simulator \
+    experiments/platforms/apple.swift -o ios-flags
+xcrun simctl bootstatus "$phone"
+xcrun simctl spawn "$phone" "$PWD/ios-flags" "$(cat results/samples.txt)" > ios.txt
+sed '$d' ios.txt | tee results/ios.txt
+tail -1 ios.txt | base64 -D > results/ios.png
