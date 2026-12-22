@@ -16,6 +16,7 @@ case "$1" in
         xcrun simctl boot "$phone"
         xcrun --sdk iphonesimulator swiftc -target "$(uname -m)-apple-ios26.0-simulator" \
             experiments/platforms/apple.swift -o ios-flags
+        xcrun simctl bootstatus "$phone"
         xcrun simctl spawn "$phone" "$PWD/ios-flags" "$(cat results/samples.txt)" > ios.txt
         ;;
     chrome)
