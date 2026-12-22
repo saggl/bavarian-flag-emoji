@@ -2,7 +2,7 @@
 
 # Bavarian flag emoji
 
-[Compare the fonts live](https://saggl.github.io/bavarian-flag-emoji/) · [Download TTF](https://saggl.github.io/bavarian-flag-emoji/fonts/BavarianFlagEmoji.ttf) · [Download WOFF2](https://saggl.github.io/bavarian-flag-emoji/fonts/BavarianFlagEmoji.woff2)
+[Compare the fonts live](https://saggl.github.io/bavarian-flag-emoji/) · [Download TTF](https://saggl.github.io/bavarian-flag-emoji/fonts/BavarianFlagEmoji.ttf) · [Download WOFF2](https://saggl.github.io/bavarian-flag-emoji/fonts/BavarianFlagEmoji.woff2) · [Releases](https://github.com/saggl/bavarian-flag-emoji/releases)
 
 **Bavarian Flag Emoji** renders Bavaria’s existing Unicode sequence (`DE-BY`)
 as one color glyph. The demo shows the same text twice so you can compare
@@ -111,6 +111,8 @@ the plain black flag alone can give a false positive.
 
 [Reproduce the Debian experiment](experiments/noto/README.md) to build a full
 emoji font with Bavaria as its 101st subdivision flag and compare the results.
+The [proposed Debian patch](https://bugs.debian.org/1158715) targets the
+separate `2.051-1` package.
 
 ## Build and test
 
@@ -132,6 +134,12 @@ The build writes the TTF and WOFF2 under `fonts/` and both PNG previews under
 `artwork/`. The tests rebuild the fonts and compare their bytes, check the
 lozenge pattern, exercise shaping at multiple sizes and simulate the clipboard.
 To test only the bundled fonts, omit the `export` and `tests/render.py` steps.
+
+[GitHub Actions](https://github.com/saggl/bavarian-flag-emoji/actions/workflows/build.yml)
+uses Python 3.13, Pillow 13.0.0 and Node.js 24 with upstream Noto Color Emoji
+2.051 as the control. It checks the rebuilt fonts and previews against the
+committed files byte for byte before packaging them with the SVG, text sample
+and license.
 
 Open `rendered/comparison.png` to inspect the glyphs. The script draws from
 the specified font alone. For a different strike size, set `EMOJI_SIZE` for

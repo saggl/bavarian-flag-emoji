@@ -61,14 +61,13 @@ The modified font is subject to the SIL Open Font License 1.1. The build
 copies its license, Debian’s copyright notice and the project’s MIT license
 beside the output.
 
-## Check a Debian unstable patch instead
+## Check the Debian unstable patch
 
-For `fonts-noto-color-emoji` **2.051-1**, use the matching Debian source,
-binary and packaging patch. The package keeps the Noto family name. Run
+For `fonts-noto-color-emoji` **2.051-1**, the patch in
+[Debian #1158715](https://bugs.debian.org/1158715) keeps the Noto family name. Run
 from the repository root in an unstable build environment with source
 repositories enabled, the package build dependencies, Git, curl and
-`librsvg2-bin`. Save the proposed patch outside the source tree and set
-`patch_file` to its absolute path.
+`librsvg2-bin`.
 
 ```sh
 repo=$PWD
@@ -76,6 +75,8 @@ work=$(mktemp -d)
 (
   set -e
   cd "$work"
+  curl -fsSLo DE-BY.patch 'https://bugs.debian.org/cgi-bin/bugreport.cgi?att=2;bug=1158715;filename=0001-include-DE-BY.patch;msg=5'
+  echo 'a0f5b32e399648ae4045a622891e5f10f78940f523a4b57218d80e91030ca545  DE-BY.patch' | sha256sum --check
   apt-get source fonts-noto-color-emoji=2.051-1
   apt-get download fonts-noto-color-emoji=2.051-1
   echo 'fd24bbdf01db0e146682eea6d9f10448260fa77da579a6cc0aa336912f143638  fonts-noto-color-emoji_2.051-1_all.deb' | sha256sum --check
@@ -83,7 +84,7 @@ work=$(mktemp -d)
   mkdir build
   cp base/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf build/Debian.ttf
   cd fonts-noto-color-emoji-2.051
-  git apply "${patch_file:?Set patch_file to the absolute path of the patch}"
+  git apply "$work/DE-BY.patch"
   SOURCE_DATE_EPOCH=$(dpkg-parsechangelog -STimestamp)
   export SOURCE_DATE_EPOCH
   python3 "$repo/experiments/noto/reuse.py" "$work/build/Debian.ttf"
