@@ -18,7 +18,7 @@ phone=$(xcrun simctl create FlagTest com.apple.CoreSimulator.SimDeviceType.iPhon
     com.apple.CoreSimulator.SimRuntime.iOS-26-2)
 trap 'xcrun simctl delete "$phone"' EXIT
 xcrun simctl boot "$phone"
-xcrun --sdk iphonesimulator swiftc -target arm64-apple-ios26.0-simulator \
+xcrun --sdk iphonesimulator swiftc -target "$(uname -m)-apple-ios26.0-simulator" \
     experiments/platforms/apple.swift -o ios-flags
 xcrun simctl bootstatus "$phone"
 xcrun simctl spawn "$phone" "$PWD/ios-flags" "$(cat results/samples.txt)" > ios.txt

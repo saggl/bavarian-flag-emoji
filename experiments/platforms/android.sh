@@ -7,10 +7,12 @@ mkdir -p "$ANDROID_AVD_HOME"
 image='system-images;android-37.0;google_apis;x86_64'
 sdkmanager 'emulator' "$image"
 avdmanager create avd --force --name flags --device pixel_7 --package "$image"
-emulator -list-avds
-test -s "$ANDROID_AVD_HOME/flags.ini"
+config="$ANDROID_AVD_HOME/flags.avd/config.ini"
+sed -i '/^disk.dataPartition.size/d' "$config"
+echo 'disk.dataPartition.size=4G' >> "$config"
+df -h "$ANDROID_AVD_HOME"
 sudo chown "$USER" /dev/kvm
-emulator -avd flags -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader -no-metrics > emulator.log 2>&1 &
+emulator -avd flags -partition-size 4096 -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader -no-metrics > emulator.log 2>&1 &
 pid=$!
 trap 'kill "$pid" || true' EXIT
 
@@ -23,7 +25,9 @@ for i in {1..120}; do
     sleep 2
 done
 [[ $(adb shell getprop sys.boot_completed | tr -d '\r') == 1 ]]
+adb shell df -h /data
 adb push flags.jar results/samples.txt /data/local/tmp/
+adb shell chmod 444 /data/local/tmp/flags.jar
 {
     adb shell getprop ro.build.fingerprint
     adb shell getprop ro.build.version.release
