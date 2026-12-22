@@ -1,9 +1,11 @@
 """Render with the default sans-serif family and system font fallback."""
+import json
 from pathlib import Path
 
 import cairo
 import gi
 
+gi.require_version("Pango", "1.0")
 gi.require_version("PangoCairo", "1.0")
 from gi.repository import Pango, PangoCairo
 
@@ -21,6 +23,8 @@ for i, sample in enumerate(samples):
     width, height = layout.get_pixel_size()
     ctx.move_to(i * 160 + (160 - width) // 2, (160 - height) // 2)
     PangoCairo.show_layout(ctx, layout)
-    for run in layout.get_line_readonly(0).runs:
-        print(i, run.item.analysis.font.describe().to_string(), run.glyphs.num_glyphs, "glyphs")
+    description = layout.serialize(Pango.LayoutSerializeFlags.OUTPUT)
+    for line in json.loads(description.get_data())["output"]["lines"]:
+        for run in line["runs"]:
+            print(i, run["font"], len(run["glyphs"]), "glyphs")
 surface.write_to_png("results/linux.png")

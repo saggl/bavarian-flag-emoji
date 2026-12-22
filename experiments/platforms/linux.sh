@@ -2,13 +2,9 @@
 set -euo pipefail
 
 cat /etc/os-release
-if dpkg-query -W -f='${Version}' fonts-noto-color-emoji; then
-    echo " preinstalled"
-else
-    echo "Installing the distribution emoji package"
-fi
+dpkg-query -W fonts-noto-color-emoji
 sudo apt-get update -qq
-sudo apt-get install -y --no-install-recommends fonts-noto-color-emoji fontconfig \
+sudo apt-get install -y --no-install-recommends fontconfig \
     python3-gi-cairo gir1.2-pango-1.0
 {
     grep PRETTY_NAME /etc/os-release

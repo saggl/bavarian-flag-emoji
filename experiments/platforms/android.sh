@@ -2,9 +2,13 @@
 set -euo pipefail
 
 export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
+export ANDROID_AVD_HOME="$HOME/.android/avd"
+mkdir -p "$ANDROID_AVD_HOME"
 image='system-images;android-37.0;google_apis;x86_64'
 sdkmanager 'emulator' "$image"
-echo no | avdmanager create avd --name flags --package "$image"
+avdmanager create avd --force --name flags --device pixel_7 --package "$image"
+emulator -list-avds
+test -s "$ANDROID_AVD_HOME/flags.ini"
 sudo chown "$USER" /dev/kvm
 emulator -avd flags -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader -no-metrics > emulator.log 2>&1 &
 pid=$!

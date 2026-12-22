@@ -1,6 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 
+export DEVELOPER_DIR="/Applications/Xcode_26.3.app/Contents/Developer"
 sw_vers
 xcodebuild -version
 swiftc experiments/platforms/apple.swift -o mac-flags
@@ -14,7 +15,7 @@ chrome="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
     --window-size=1280,400 --force-device-scale-factor=1 --screenshot="$PWD/results/chrome.png" "file://$PWD/flags.html"
 
 phone=$(xcrun simctl create FlagTest com.apple.CoreSimulator.SimDeviceType.iPhone-17 \
-    com.apple.CoreSimulator.SimRuntime.iOS-26-5)
+    com.apple.CoreSimulator.SimRuntime.iOS-26-2)
 trap 'xcrun simctl delete "$phone"' EXIT
 xcrun simctl boot "$phone"
 xcrun --sdk iphonesimulator swiftc -target arm64-apple-ios26.0-simulator \
