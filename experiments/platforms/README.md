@@ -58,8 +58,10 @@ local HTML using `system-ui` with no network resources or web font.
 
 ## Run records
 
-The raw PNGs and UTF-8 inputs come from the following hosted jobs.
-Environment logs use LF line endings and omit trailing spaces.
+The [combined verification run](https://github.com/saggl/bavarian-flag-emoji/actions/runs/51038454790)
+reproduced all eight PNGs and the input text byte for byte. The original
+captures came from the following jobs. Environment logs use LF line endings
+and omit trailing spaces.
 
 - [macOS and iOS](https://github.com/saggl/bavarian-flag-emoji/actions/runs/51036552310/job/157573729909)
 - [Android](https://github.com/saggl/bavarian-flag-emoji/actions/runs/51037119331/job/157575656711)
