@@ -17,22 +17,33 @@ pid=$!
 trap 'kill "$pid" || true' EXIT
 
 sdk="$ANDROID_HOME/platforms/android-36/android.jar"
+export PATH="$ANDROID_HOME/build-tools/36.0.0:$PATH"
 javac --release 11 -cp "$sdk" -d . experiments/platforms/Flags.java
-"$ANDROID_HOME/build-tools/36.0.0/d8" --min-api 36 --lib "$sdk" --output flags.jar Flags.class
+d8 --min-api 36 --lib "$sdk" org/example/flagtest/Flags.class
+aapt2 link -I "$sdk" --manifest experiments/platforms/AndroidManifest.xml -A results -o app.apk
+zip -q app.apk classes.dex
+zipalign -f 4 app.apk aligned.apk
+# The test key exists only on this disposable runner.
+keytool -genkeypair -keystore "$RUNNER_TEMP/test.p12" -storepass android -alias test \
+    -keyalg RSA -keysize 2048 -validity 1 -dname "CN=Android Debug"
+apksigner sign --ks "$RUNNER_TEMP/test.p12" --ks-pass pass:android --out flags.apk aligned.apk
 for i in {1..120}; do
     if ! kill -0 "$pid"; then tail -50 emulator.log; exit 1; fi
     if [[ $(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r') == 1 ]]; then break; fi
     sleep 2
 done
 [[ $(adb shell getprop sys.boot_completed | tr -d '\r') == 1 ]]
-adb shell df -h /data
-adb push flags.jar results/samples.txt /data/local/tmp/
-adb shell chmod 444 /data/local/tmp/flags.jar
+adb install flags.apk
 {
     adb shell getprop ro.build.fingerprint
     adb shell getprop ro.build.version.release
     adb shell getprop ro.build.version.sdk
     adb shell sha256sum /system/fonts/NotoColorEmoji.ttf
-    adb shell CLASSPATH=/data/local/tmp/flags.jar app_process /system/bin Flags
 } | tee results/android.txt
-adb pull /data/local/tmp/android.png results/android.png
+adb shell am start -W -n org.example.flagtest/.Flags
+sleep 2
+adb exec-out run-as org.example.flagtest cat files/android.png > results/android.png
+if ! file results/android.png | grep 'PNG image data, 1280 x 160'; then
+    adb logcat -d -b crash
+    exit 1
+fi

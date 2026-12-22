@@ -1,0 +1,6 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="org.example.flagtest">
+    <uses-sdk android:minSdkVersion="36" android:targetSdkVersion="36" />
+    <application android:debuggable="true">
+        <activity android:name=".Flags" android:exported="true" />
+    </application>
+</manifest>
