@@ -166,3 +166,7 @@ artwork. External references retain their own terms.
 
 This is an independent project. It has no affiliation with the Bavarian
 government or the Unicode Consortium.
+
+## Support
+
+If you find this project useful, you can [support my open-source work through GitHub Sponsors](https://github.com/sponsors/saggl).
